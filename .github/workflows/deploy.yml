@@ -14,8 +14,19 @@ jobs:
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy to Railway
-        run: |
-          railway up --service nexora-prospection --detach
+      - name: Create project and deploy
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          # Create new project and deploy in one command
+          railway up \
+            --service nexora-prospection \
+            --no-gitignore \
+            --detach 2>&1 || \
+          railway init \
+            --name "nexora-prospection" \
+            --no-gitignore && \
+          railway up --detach 2>&1
+          
+          echo "Deploy URL:"
+          railway status 2>&1 || true
